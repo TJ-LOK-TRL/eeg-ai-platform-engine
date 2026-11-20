@@ -1,0 +1,96 @@
+# configs/benchmark/smoke_test_dummy.yaml
+# ══════════════════════════════════════════════════════════════════════════════
+#   Pipeline smoke test - synthetic in-memory datasets, no external data.
+#
+#   Purpose: validate the *mechanics* of a run before committing to the real
+#   full_10seeds_all.yaml on Deucalion - parallel GPU/CPU pools running
+#   concurrently, checkpoint save + resume, and cache/report behaviour.
+#   Accuracy numbers are meaningless (random data, random labels).
+#
+#   Run:
+#     python scripts/benchmark.py --config configs/benchmark/smoke_test_dummy.yaml
+#
+#   To rehearse a killed-and-resumed job: run it once, Ctrl-C mid-run (or
+#   kill -9 the process) after a "Checkpoint saved" line appears, then run
+#   the exact same command again - it should print "Resuming from
+#   checkpoint" for the NN model and skip any dataset/model/seed
+#   combination already present in reports/benchmark/smoke_test_dummy/.cache/.
+# ══════════════════════════════════════════════════════════════════════════════
+name: smoke_test_dummy
+output_dir: reports/benchmark/smoke_test_dummy
+seeds: [42, 43]
+parallel:
+  gpu_ids: []
+  cpu_workers: 1
+skip_errors: true
+verbose: 1
+evaluation:
+  IntraSubjectFixedEvaluator: {test_ratio: 0.3, validation_ratio: 0.2, random_state: 42}
+datasets:
+- name: DummyA
+  dataset:
+    DummySyntheticDataset:
+      subjects: [1, 2]
+      n_trials_per_subject: 30
+      n_channels: 4
+      n_times: 64
+      n_classes: 2
+      sfreq: 128.0
+      seed: 0
+  preprocessing:
+    trials:
+      epoching:
+        EventEpoching: {}
+- name: DummyB
+  dataset:
+    DummySyntheticDataset:
+      subjects: [1, 2, 3]
+      n_trials_per_subject: 30
+      n_channels: 6
+      n_times: 64
+      n_classes: 2
+      sfreq: 128.0
+      seed: 1
+  preprocessing:
+    trials:
+      epoching:
+        EventEpoching: {}
+models:
+- name: Hjorth+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0]
+- name: CNN1D
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNN1DModel:
+          specs: $specs
+          hparams:
+            CNN1DHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 6
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 100}
+              - CheckpointCallback: {checkpoint_dir: reports/benchmark/smoke_test_dummy/checkpoints, every_n_epochs: 2}

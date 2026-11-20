@@ -1,0 +1,48 @@
+name: quick_test_bci2a_eegencoder
+output_dir: reports/benchmark/quick_test
+skip_errors: true
+verbose: 1
+seeds: [42]
+evaluation:
+  IntraSubjectFixedEvaluator: {test_ratio: 0.1, validation_ratio: 0.2, random_state: 42}
+datasets:
+- name: BCICompIV2a_fixed
+  dataset:
+    BCICompIV2a:
+      subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      sessions: [0train, 1test]
+  preprocessing:
+    trials:
+      on_recordings:
+      - SelectChannels:
+          types: [eeg, eog]
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+      epoching:
+        EventEpoching: {tmin: -0.5, tmax: 4}
+    split:
+    - RegressionRemover:
+        artifact_channel_indices: [22, 23, 24]
+        artifact_type: eog
+models:
+- name: EEGEncoder
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        EEGEncoderModel:
+          specs: $specs
+          hparams:
+            EEGEncoderHParams: {n_windows: 5, eegn_F1: 16, eegn_D: 2, eegn_kern_size: 64, tcn_filters: 32, tcn_depth: 2}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 200
+              l2_scale: 2.0
+              loss_scale: 2.0
+              label_smoothing: 0.2
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 10}
+              - EarlyStoppingCallback: {patience: 50}

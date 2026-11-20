@@ -1,0 +1,24 @@
+# Standard MI BCI preprocessing
+#
+# trials: how the trials are made from the dataset, once for all subjects.
+#   on_recordings runs on each continuous recording, epoching cuts the trials
+#   (EventEpoching without a window: each marker's task duration), on_trials
+#   is fitted once on the trials of every subject.
+#
+# split: applied after the train/test split for each subject.
+#   Each step fits on X_train only, then transforms every split.
+#
+# Context var $sfreq is provided by the caller: the recordings' sampling rate.
+
+preprocessing:
+
+  trials:
+    on_recordings:
+      - SelectChannels: {types: [eeg]}
+      - BandpassFilter: {sfreq: $sfreq, l_freq: 4.0, h_freq: 38.0}
+      - ToMicrovolts: {}
+    epoching:
+      EventEpoching: {}
+
+  split:
+    - ZScoreNormalizer: {}

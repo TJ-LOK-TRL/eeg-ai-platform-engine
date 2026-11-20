@@ -1,0 +1,45 @@
+# Dados e Modelos (PESADOS)
+data/
+!src/data/
+results/
+**/data_cache/
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.pyc
+
+# Ambientes virtuais e logs
+venvs/
+.venv/
+.env
+*.log
+reports/*.html
+
+# Outros
+.DS_Store
+githubs/
+runs/
+optuna_studies/*.db
+*.ipynb_checkpoints
+
+optuna_studies/
+reports/figures/
+reports/tables/
+nohup.out
+reports/**/.cache/
+reports/*/checkpoints
+# framework caches at the repo root (encoders, pipeline steps, trial features; tens of GB)
+/.cache/
+reports/benchmark/**/per_subject/
+reports/benchmark/full/
+reports/benchmark/
+
+**/data_cache_*
+**/feat_cache_*

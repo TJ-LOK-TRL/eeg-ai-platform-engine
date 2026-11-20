@@ -1,0 +1,14 @@
+# BCI Competition IV Dataset 2a
+# 22 EEG channels, 9 subjects, 4 classes (left/right hand, tongue, feet)
+
+dataset:
+  BCICompIV2a:
+    subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    sessions: [0train]
+    classes: [left_hand, right_hand, tongue, feet]
+    tmin: 0
+    tmax: 4
+    fmin: 8
+    fmax: 32
+    resample: 250
+    channel_types: [eeg]

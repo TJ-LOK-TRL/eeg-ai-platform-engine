@@ -1,0 +1,64 @@
+# configs/experiments/bci2a_eegnet_fragment.yaml
+#
+# EEGNet (Lawhern et al. 2018) built from fragment blocks.
+# F1=8 temporal filters, D=2 depth multiplier (F2=F1*D=16), kern_length=64,
+# depthwise_kern=16, pool1=4, pool2=8, dropout=0.5.
+# Blocks receive (n_channels, n_times); EEGNet works on (1, n_channels, n_times).
+
+dataset:
+  BCICompIV2a:
+    subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+preprocessing:
+  trials:
+    on_recordings:
+      - SelectChannels: {types: [eeg]}
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+    epoching:
+      EventEpoching: {}
+
+evaluation:
+  IntraSubjectFixedEvaluator:
+    test_ratio: 0.2
+    validation_ratio: 0.2
+
+model:
+  NNWrapper:
+    nn_model:
+      FragmentModel:
+        specs: $specs
+        hparams: {FragmentHParams: {}}
+        blocks:
+          - EinopsRearrange: {pattern: 'b c t -> b 1 c t'}
+
+          # temporal
+          - LayerBlock: {layer_cls: <Conv2d>, out_channels: 8, kernel_size: [1, 64], padding: [0, 32], bias: false}
+          - LayerBlock: {layer_cls: <BatchNorm2d>}
+
+          # depthwise spatial
+          - LayerBlock: {layer_cls: <Conv2d>, out_channels: 16, kernel_size: [$n_channels, 1], groups: 8, bias: false}
+          - LayerBlock: {layer_cls: <BatchNorm2d>}
+          - LayerBlock: {layer_cls: <ELU>}
+          - LayerBlock: {layer_cls: <AvgPool2d>, kernel_size: [1, 4], stride: [1, 4]}
+          - LayerBlock: {layer_cls: <Dropout>, p: 0.5}
+
+          # depthwise separable
+          - LayerBlock: {layer_cls: <Conv2d>, out_channels: 16, kernel_size: [1, 16], padding: [0, 8], groups: 16, bias: false}
+          - LayerBlock: {layer_cls: <Conv2d>, out_channels: 16, kernel_size: [1, 1], bias: false}
+          - LayerBlock: {layer_cls: <BatchNorm2d>}
+          - LayerBlock: {layer_cls: <ELU>}
+          - LayerBlock: {layer_cls: <AvgPool2d>, kernel_size: [1, 8], stride: [1, 8]}
+          - LayerBlock: {layer_cls: <Dropout>, p: 0.5}
+
+          # (F2, 1, t) -> (F2 * t,)
+          - Reshape: {shape: [-1]}
+          - LayerBlock: {layer_cls: <Linear>, out_features: $n_classes}
+    training:
+      SingleRun:
+        config:
+          TrainerConfig:
+            n_epochs: 300
+            callbacks:
+              - LoggerCallback: {}
+              - EarlyStoppingCallback: {patience: 50}

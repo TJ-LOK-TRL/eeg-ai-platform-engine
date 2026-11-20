@@ -1,0 +1,5 @@
+evaluation:
+  IntraSubjectKFoldEvaluator:
+    n_splits: 5
+    validation_ratio: 0.2
+    random_state: 42

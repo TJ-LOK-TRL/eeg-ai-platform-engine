@@ -1,0 +1,110 @@
+# Architectures validated bit-for-bit for CUDA graph training (src/training/cuda_graphs.py).
+# Written by scripts/validate_cuda_graphs.py - do not edit by hand.
+CNN1DModel:
+  date: '2026-09-28'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: e9a159d7d72ce8f4be7227b895fca03e4df559c569464191f1779572f77164da
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    seed 42
+CNNAttentionModel:
+  date: '2026-09-28'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: 187cd96d9b3c7aa59b47a0a7d52fd4bf1690bde64932180c97e5c8dbe43a95d8
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    seed 42
+CNNTransformerModel:
+  date: '2026-09-28'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: fb95382a5945d81f8aca3779b6198bf299eccd7a3366d480963a5a07f9fa3053
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    seed 42
+DeepConvNet:
+  date: '2026-09-28'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: 4433ddbe692aef6a807845199ece1a661d479d246aa40f24727c452a448b16a5
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    seed 42
+EEGEncoderModel:
+  date: '2026-10-16'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: bfeb09e8b477f442da0da116595da35bb108e3adb2493ce616818cf4c3687358
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+EEGITNetModel:
+  date: '2026-10-05'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: 225c8bb955d9c6725aafea331194345fff28925bd326bd79371fe4551781624a
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+EEGNetModel:
+  date: '2026-10-17'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: fbd3730d8b0017d0b6873033b511adaffb59ff2b63820cb5d9b225722d16bc93
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+EEGSimpleConvModel:
+  date: '2026-10-06'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: 9f7f4d807953efddfac98aba39b24fd173f5393501e5b3074d42a66800bf8613
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+EEGTCNetModel:
+  date: '2026-10-17'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: cba9956110c62437398d99627d82896e701c07d48920eb0101ac37b284ea77f2
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+IFNetModel:
+  date: '2026-10-28'
+  source_hash: 6a1a5fca79bb889321b18323202cfcbf3f5443c3f57b53babdff46dede570698
+  torch: 2.5.1+cu121
+  validated_on: BCICompIV2a, subjects ['1', '2'], seed 42
+SCCNetModel:
+  date: '2026-10-05'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: cd420a152721d6b1584f4e096e30ddae1963a1b6a0eff9ab98e9b4ab00fd7e1f
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+ShallowConvNet:
+  date: '2026-10-17'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: c05ec09b2616712b3be1ce7c7183708b753d060eab3a5da449e9ac6e28555d17
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3'], seed 42; BCICompIV2a, subjects
+    ['1', '2'], seed 42; Kaya2018, subjects ['6', '7'], seed 42; Weibo2014, subjects
+    ['1'], seed 42; GrosseWentrup2009, subjects ['1', '2'], seed 42
+SincNetModel:
+  date: '2026-09-29'
+  rehashed: '2026-10-27: DataSpecs import moved to src.data, no code change (diff
+    checked), not retrained'
+  source_hash: 1e996c255b0835c4a700e166975cc1d6449371d6f128509987cd062a879120ac
+  torch: 2.5.1+cu121
+  validated_on: BNCICompIII3a, subjects ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    seed 42

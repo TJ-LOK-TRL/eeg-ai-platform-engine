@@ -1,0 +1,604 @@
+# configs/benchmark/smoke_test.yaml
+# ══════════════════════════════════════════════════════════════════════════════
+#   Smoke test: BCICompIV2a + Zhou2016, all models, 2 seeds.
+#   Validates multi-seed pipeline before running the full benchmark.
+#
+#   Run:
+#     python scripts/benchmark.py --config configs/benchmark/smoke_test.yaml
+# ══════════════════════════════════════════════════════════════════════════════
+name: smoke_test
+output_dir: reports/benchmark/smoke_test
+seeds: [42, 43]
+parallel:
+  gpu_ids: []
+  cpu_workers: 1
+skip_errors: true
+verbose: 1
+evaluation:
+  IntraSubjectFixedEvaluator: {test_ratio: 0.2, validation_ratio: 0.2, random_state: 42}
+datasets:
+- name: BCICompIV2a
+  dataset:
+    BCICompIV2a:
+      subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      sessions: [0train, 1test]
+  preprocessing:
+    trials:
+      on_recordings:
+      - SelectChannels:
+          types: [eeg, eog]
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+      epoching:
+        EventEpoching: {tmin: -0.5, tmax: 4}
+    split:
+    - RegressionRemover:
+        artifact_channel_indices: [22, 23, 24]
+        artifact_type: eog
+- name: Zhou2016
+  dataset:
+    Zhou2016MI:
+      subjects: [1, 2, 3, 4]
+      sessions: ['0', '1', '2']
+  preprocessing:
+    trials:
+      on_recordings:
+      - SelectChannels:
+          types: [eeg]
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+      epoching:
+        EventEpoching: {}
+models:
+- name: CSP+LDA
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        CSPEncoder:
+          specs: $specs
+          hparams:
+            CSPHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            LDAClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__shrinkage: [null, auto, 0.1, 0.5]
+            clf__solver: [lsqr, eigen]
+- name: Hjorth+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.01, 0.1, 1.0, 10.0]
+- name: PSD+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        PSDEncoder:
+          specs: $specs
+          hparams:
+            PSDHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: Riemannian+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        RiemannianEncoder:
+          specs: $specs
+          hparams:
+            RiemannianHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0, 100.0]
+- name: Spectral+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        SpectralEncoder:
+          specs: $specs
+          hparams:
+            SpectralHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: DWT+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        DWTEncoder:
+          specs: $specs
+          hparams:
+            DWTHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: FBCSP+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        FBCSPEncoder:
+          specs: $specs
+          hparams:
+            FBCSPHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.01, 0.1, 1.0, 10.0]
+- name: WaveletScattering+MRMR+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        WaveletScatteringEncoderV2:
+          specs: $specs
+          hparams:
+            WaveletScatteringV2HParams: {J: 6, Q: 2}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          - MRMRSelector: {k: 55}
+          param_grid:
+            clf__C: [0.01, 0.1, 1.0, 10.0]
+- name: Entropy+SVM
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        EntropyEncoder:
+          specs: $specs
+          hparams:
+            EntropyHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: Hjorth+XGB
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            XGBoostClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__n_estimators: [50, 100, 200]
+            clf__max_depth: [3, 5, 7]
+- name: PSD+XGB
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        PSDEncoder:
+          specs: $specs
+          hparams:
+            PSDHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            XGBoostClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__n_estimators: [100, 200]
+            clf__max_depth: [3, 5]
+- name: Riemannian+XGB
+  model:
+    EncoderClassifierWrapper:
+      encoder:
+        RiemannianEncoder:
+          specs: $specs
+          hparams:
+            RiemannianHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            XGBoostClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__n_estimators: [100, 200]
+            clf__max_depth: [3, 5]
+- name: Hjorth+PSD+SVM
+  model:
+    FeatureLevelFusion:
+      encoders:
+      - HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      - PSDEncoder:
+          specs: $specs
+          hparams:
+            PSDHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: Hjorth+Riemannian+SVM
+  model:
+    FeatureLevelFusion:
+      encoders:
+      - HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      - RiemannianEncoder:
+          specs: $specs
+          hparams:
+            RiemannianHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: PSD+Spectral+SVM
+  model:
+    FeatureLevelFusion:
+      encoders:
+      - PSDEncoder:
+          specs: $specs
+          hparams:
+            PSDHParams: {}
+      - SpectralEncoder:
+          specs: $specs
+          hparams:
+            SpectralHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.1, 1.0, 10.0]
+- name: Wavelet+Hjorth+SVM
+  model:
+    FeatureLevelFusion:
+      encoders:
+      - WaveletScatteringEncoderV1:
+          specs: $specs
+          hparams:
+            WaveletScatteringV1HParams: {}
+      - HjorthEncoder:
+          specs: $specs
+          hparams:
+            HjorthHParams: {}
+      classifier:
+        PipelineClassifier:
+          classifier:
+            SVMClassifier: {}
+          steps:
+          - StandardScaling: {}
+          param_grid:
+            clf__C: [0.01, 0.1, 1.0, 10.0]
+- name: EEGEncoder
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        EEGEncoderModel:
+          specs: $specs
+          hparams:
+            EEGEncoderHParams: {n_windows: 5, eegn_F1: 16, eegn_D: 2, eegn_kern_size: 64, tcn_filters: 32, tcn_depth: 2}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 200
+              l2_scale: 2.0
+              loss_scale: 2.0
+              label_smoothing: 0.2
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 10}
+              - EarlyStoppingCallback: {patience: 50}
+- name: EEGNet
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        EEGNetModel:
+          specs: $specs
+          hparams:
+            EEGNetHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: CNN1D
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNN1DModel:
+          specs: $specs
+          hparams:
+            CNN1DHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: LSTM
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        LSTMModel:
+          specs: $specs
+          hparams:
+            LSTMHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: GRU
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        GRUModel:
+          specs: $specs
+          hparams:
+            GRUHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: ShallowConvNet
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        ShallowConvNet:
+          specs: $specs
+          hparams:
+            ShallowConvNetHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.0
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 60}
+- name: DeepConvNet
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        DeepConvNet:
+          specs: $specs
+          hparams:
+            DeepConvNetHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 200
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.0
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 80}
+  split:
+  - SlidingWindowAugmentation: {window_size: 500, window_stride: 10}
+- name: DLSSNet
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        DLSSNetModel:
+          specs: $specs
+          hparams:
+            DLSSNetHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.001
+              n_epochs: 300
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: SincNet
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        SincNetModel:
+          specs: $specs
+          hparams:
+            SincNetHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 300
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: CNNTransformer
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNNTransformerModel:
+          specs: $specs
+          hparams:
+            CNNTransformerHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 250
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: CNNLSTM
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNNLSTMModel:
+          specs: $specs
+          hparams:
+            CNNLSTMHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: CNNGRU
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNNGRUModel:
+          specs: $specs
+          hparams:
+            CNNGRUHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}
+- name: CNNAttention
+  resource: gpu
+  model:
+    NNWrapper:
+      nn_model:
+        CNNAttentionModel:
+          specs: $specs
+          hparams:
+            CNNAttentionHParams: {}
+      training:
+        SingleRun:
+          config:
+            TrainerConfig:
+              lr: 0.0005
+              n_epochs: 150
+              l2_scale: 0.0001
+              loss_scale: 1.0
+              label_smoothing: 0.1
+              callbacks:
+              - LoggerCallback: {every_n_epochs: 50}
+              - EarlyStoppingCallback: {patience: 30}

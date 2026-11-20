@@ -1,0 +1,80 @@
+# configs/experiments/bci2a_parallel_fragment.yaml
+#
+# Parallel: every block of 'blocks' receives the same input, and fuse joins
+# their outputs; a branch of several blocks is a Chain.
+#   fuse: add      element-wise sum; every branch outputs the same shape (residual skips)
+#   fuse: average  element-wise mean; every branch outputs the same shape (multi-scale convs)
+#   fuse: concat   joined along the last axis (several readouts of one input)
+
+dataset:
+  BCICompIV2a:
+    subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+preprocessing:
+  trials:
+    on_recordings:
+      - SelectChannels: {types: [eeg]}
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+    epoching:
+      EventEpoching: {}
+
+evaluation:
+  IntraSubjectFixedEvaluator:
+    test_ratio: 0.2
+    validation_ratio: 0.2
+
+model:
+  NNWrapper:
+    nn_model:
+      FragmentModel:
+        specs: $specs
+        hparams: {FragmentHParams: {}}
+        blocks:
+          # (n_channels, n_times) -> (32, n_times)
+          - LayerBlock: {layer_cls: <Conv1d>, out_channels: 32, kernel_size: 25, padding: 12}
+          - LayerBlock: {layer_cls: <BatchNorm1d>}
+          - LayerBlock: {layer_cls: <ELU>}
+
+          # residual: a small conv path plus the input unchanged
+          - Parallel:
+              fuse: add
+              blocks:
+                - Chain:
+                    blocks:
+                      - LayerBlock: {layer_cls: <Conv1d>, out_channels: 32, kernel_size: 3, padding: 1}
+                      - LayerBlock: {layer_cls: <BatchNorm1d>}
+                      - LayerBlock: {layer_cls: <ReLU>}
+                - LayerBlock: {layer_cls: <Identity>}
+
+          # multi-scale: two receptive fields on the same input
+          - Parallel:
+              fuse: average
+              blocks:
+                - Chain:
+                    blocks:
+                      - LayerBlock: {layer_cls: <Conv1d>, out_channels: 32, kernel_size: 9, padding: 4}
+                      - LayerBlock: {layer_cls: <BatchNorm1d>}
+                      - LayerBlock: {layer_cls: <ELU>}
+                - Chain:
+                    blocks:
+                      - LayerBlock: {layer_cls: <Conv1d>, out_channels: 32, kernel_size: 25, padding: 12}
+                      - LayerBlock: {layer_cls: <BatchNorm1d>}
+                      - LayerBlock: {layer_cls: <ELU>}
+
+          # dual readout: last time step and mean over time, (32,) each -> (64,)
+          - Parallel:
+              fuse: concat
+              blocks:
+                - Select: {dim: 0, index: -1}
+                - Reduce: {dim: 0, mode: mean}
+
+          - LayerBlock: {layer_cls: <Linear>, out_features: $n_classes}
+    training:
+      SingleRun:
+        config:
+          TrainerConfig:
+            n_epochs: 150
+            callbacks:
+              - LoggerCallback: {}
+              - EarlyStoppingCallback: {patience: 30}

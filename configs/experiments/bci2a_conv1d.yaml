@@ -1,0 +1,59 @@
+# configs/experiments/bci2a_conv1d.yaml
+
+dataset:
+  BCICompIV2a:
+    subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    sessions: ['0train', '1test']
+
+preprocessing:
+  trials:
+    on_recordings:
+      - SelectChannels: {types: [eeg, eog]}
+      - BandpassFilter: {sfreq: 250, l_freq: 8, h_freq: 32}
+      - ToMicrovolts: {}
+    epoching:
+      EventEpoching: {tmin: -0.5, tmax: 4.0}
+    on_trials:
+      - ZScoreNormalizer: {}
+  split:
+    - RegressionRemover:
+        artifact_channel_indices: [22, 23, 24]
+        artifact_type: eog
+
+evaluation:
+  IntraSubjectFixedEvaluator:
+    test_ratio: 0.2
+    validation_ratio: 0.2
+
+model:
+  NNWrapper:
+    nn_model:
+      FragmentModel:
+        specs: $specs
+        hparams: {FragmentHParams: {}}
+        blocks:
+          - LayerBlock:
+              layer_cls: <Conv1d>
+              out_channels: 32
+              kernel_size: 3
+              padding: 1
+          - LayerBlock:
+              layer_cls: <BatchNorm1d>
+          - LayerBlock:
+              layer_cls: <ReLU>
+          - Reduce:
+              dim: -1
+              mode: mean
+          - LayerBlock:
+              layer_cls: <Linear>
+              out_features: $n_classes
+    training:
+      SingleRun:
+        config:
+          TrainerConfig:
+            lr: 1.0e-3
+            n_epochs: 150
+            label_smoothing: 0.1
+            callbacks:
+              - LoggerCallback: {}
+              - EarlyStoppingCallback: {patience: 30}
