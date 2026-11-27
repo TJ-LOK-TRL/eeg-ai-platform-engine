@@ -5,7 +5,7 @@
 #   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 
 numpy==2.2.6
-scipy==1.16.3
+scipy==1.15.3
 scikit-learn==1.7.2
 threadpoolctl==3.6.0  # was only a transitive sklearn dep; now used directly to scope BLAS thread limits around pyriemann's TangentSpace (see riemannian_encoder.py)
 xgboost==3.2.0
@@ -43,5 +43,5 @@ mrmr-selection==0.2.8   # src/models/selectors/mrmr_selector.py (WaveletScatteri
 #   pip install mamba_ssm==2.3.1
 
 # Wavelet models
-PyWavelets==1.9.0
+PyWavelets==1.8.0
 kymatio==0.3.0

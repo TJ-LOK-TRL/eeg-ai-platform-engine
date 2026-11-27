@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: EEG-AI platform engine
+version: "1.0"
+license: MIT
+repository-code: https://github.com/TJ-LOK-TRL/eeg-ai-platform-engine
+abstract: >-
+  The experiment engine of the EEG-AI platform, at the version used in the paper "Experiências de Descodificação de EEG como Especificações Explícitas: uma Plataforma Web e uma Auditoria de Dez Resultados Publicados" (CIAWI 2026): it runs an EEG decoding experiment written as an explicit spec.
+keywords:
+  - EEG
+  - reproducibility
+  - data leakage
+  - inner speech
+authors:
+  - family-names: Ferreira
+    given-names: Tyrese J. J.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Pereira
+    given-names: João S.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Venâncio
+    given-names: Pedro M. H.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Trindade
+    given-names: Pedro G.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Estrada
+    given-names: Salvador M.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Bernardino
+    given-names: Anabela M.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Bernardino
+    given-names: Eugénia M.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Miragaia
+    given-names: Rolando L. G.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Loureiro
+    given-names: Paulo J. G.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"
+  - family-names: Mendes
+    given-names: Sílvio P.
+    affiliation: "Computer Science and Communications Research Centre (CIIC), University of Leiria and Oeste"

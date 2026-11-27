@@ -2,13 +2,13 @@
 # ══════════════════════════════════════════════════════════════════════════════
 #   Pipeline smoke test - synthetic in-memory datasets, no external data.
 #
-#   Purpose: validate the *mechanics* of a run before committing to the real
-#   full_10seeds_all.yaml on Deucalion - parallel GPU/CPU pools running
+#   Purpose: validate the *mechanics* of a run before a long benchmark -
+#   parallel GPU/CPU pools running
 #   concurrently, checkpoint save + resume, and cache/report behaviour.
 #   Accuracy numbers are meaningless (random data, random labels).
 #
 #   Run:
-#     python scripts/benchmark.py --config configs/benchmark/smoke_test_dummy.yaml
+#     python -c "from src.benchmark import BenchmarkReporter, BenchmarkRunner; from src.benchmark.yaml_loader import BenchmarkYamlLoader; c = BenchmarkYamlLoader.load('configs/benchmark/smoke_test_dummy.yaml'); BenchmarkReporter(output_dir=c.output_dir).save_all(BenchmarkRunner(c).run())"
 #
 #   To rehearse a killed-and-resumed job: run it once, Ctrl-C mid-run (or
 #   kill -9 the process) after a "Checkpoint saved" line appears, then run

@@ -47,9 +47,14 @@ The package imports as `src`, e.g. `from src.experiments.yaml.loader import Expe
 
 ## Tests
 
+Copy `.env.example` to `.env` first: some tests read its dataset variables, though only the
+tests marked `slow` need the datasets themselves.
+
     python -m pytest -m "not slow" tests
 
-Tests marked `slow` need the datasets.
+## License
+
+MIT, see `LICENSE`.
 
 ## Citation
 

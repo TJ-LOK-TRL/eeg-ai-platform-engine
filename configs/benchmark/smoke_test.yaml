@@ -4,7 +4,7 @@
 #   Validates multi-seed pipeline before running the full benchmark.
 #
 #   Run:
-#     python scripts/benchmark.py --config configs/benchmark/smoke_test.yaml
+#     python -c "from src.benchmark import BenchmarkReporter, BenchmarkRunner; from src.benchmark.yaml_loader import BenchmarkYamlLoader; c = BenchmarkYamlLoader.load('configs/benchmark/smoke_test.yaml'); BenchmarkReporter(output_dir=c.output_dir).save_all(BenchmarkRunner(c).run())"
 # ══════════════════════════════════════════════════════════════════════════════
 name: smoke_test
 output_dir: reports/benchmark/smoke_test
